@@ -21,8 +21,9 @@ TOPIC_SCHEMA: Dict[str, Any] = {
 }
 
 RSS_FEEDS = [
-    "https://huggingface.co/blog/feed.xml",
     "https://techcrunch.com/category/artificial-intelligence/feed/",
+    "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+    "https://www.wired.com/feed/category/gear/latest/rss",
 ]
 
 
@@ -43,7 +44,7 @@ def fetch_recent_ai_news(limit: int = 10) -> List[Dict[str, str]]:
     try:
         r = requests.get(
             "https://hn.algolia.com/api/v1/search_by_date",
-            params={"query": "AI LLM model", "tags": "story", "hitsPerPage": 8},
+            params={"query": "AI smartphone app robot car health privacy", "tags": "story", "hitsPerPage": 8},
             timeout=10,
         )
         if r.status_code == 200:
@@ -98,8 +99,12 @@ def select_topic(
             pass
 
     prompt = (
-        "Pick ONE tech/AI news item below that makes the best 45-second Arabic educational Short "
-        "using the 'News-to-Concept' style (start with the fresh news hook, then explain the underlying AI mechanism).\n"
+        "Pick ONE tech/AI news item below that makes the best 45-second Arabic educational Short for the GENERAL PUBLIC "
+        "(everyday smartphone users, students, families — NOT developers or DevOps engineers).\n"
+        "STRICT FILTER:\n"
+        "- REJECT niche developer/infrastructure/coding topics (e.g., Kubernetes, Docker, CI/CD, APIs, quantization, compiler/kernel internals, enterprise servers).\n"
+        "- PREFER relatable topics that affect daily life: smartphones, everyday apps, medicine/health, robots, smart cars, voice/camera features, online privacy/scams.\n"
+        "- Explain the core idea in plain, everyday Arabic with ZERO unexplained technical jargon.\n"
         f"Already published topic_ids (DO NOT REPEAT): {sorted(list(used_ids))}\n"
         f"Candidate news:\n{json.dumps(news, ensure_ascii=False, indent=2)}\n"
         f"{learnings_hint}\n\n"
