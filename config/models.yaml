@@ -1,4 +1,4 @@
-generated_at: '2026-12-13T09:23:00.239823+00:00'
+generated_at: '2026-12-13T17:13:58.393742+00:00'
 enabled_providers:
 - cohere
 - gemini
@@ -15,229 +15,229 @@ tasks:
     free_tier: true
     priority: 10
   - &id002
+    provider: gemini
+    model_id: gemini-3.1-flash-lite
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 15
+  - &id003
+    provider: gemini
+    model_id: gemini-3.1-flash-lite-preview
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 15
+  - &id004
     provider: groq
     model_id: openai/gpt-oss-120b
     supports_vision: false
     supports_tts: false
     free_tier: true
     priority: 18
-  - &id003
-    provider: gemini
-    model_id: gemini-2.5-flash
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id004
-    provider: gemini
-    model_id: gemini-2.5-flash-lite
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
   - &id005
-    provider: gemini
-    model_id: gemini-3-flash-preview
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id006
-    provider: gemini
-    model_id: gemini-3.1-flash-lite
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id007
-    provider: gemini
-    model_id: gemini-3.1-flash-lite-preview
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id008
-    provider: gemini
-    model_id: gemini-3.5-flash
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id009
-    provider: gemini
-    model_id: gemini-3.6-flash
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id010
-    provider: gemini
-    model_id: gemini-3.7-flash
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id011
-    provider: gemini
-    model_id: gemini-flash-latest
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id012
-    provider: gemini
-    model_id: gemini-flash-lite-latest
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id013
-    provider: gemini
-    model_id: gemini-omni-1.1-flash
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id014
-    provider: gemini
-    model_id: gemini-omni-1.2-flash
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id015
-    provider: gemini
-    model_id: gemini-omni-flash-preview
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 20
-  - &id016
     provider: groq
     model_id: qwen/qwen3.8-27b
     supports_vision: false
     supports_tts: false
     free_tier: true
     priority: 22
+  - &id006
+    provider: gemini
+    model_id: gemini-2.5-flash
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id007
+    provider: gemini
+    model_id: gemini-2.5-flash-lite
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id008
+    provider: gemini
+    model_id: gemini-3-flash-preview
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id009
+    provider: gemini
+    model_id: gemini-3.5-flash
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id010
+    provider: gemini
+    model_id: gemini-3.6-flash
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id011
+    provider: gemini
+    model_id: gemini-3.7-flash
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id012
+    provider: gemini
+    model_id: gemini-3.8-flash
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id013
+    provider: gemini
+    model_id: gemini-flash-latest
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id014
+    provider: gemini
+    model_id: gemini-flash-lite-latest
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id015
+    provider: gemini
+    model_id: gemini-omni-1.1-flash
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id016
+    provider: gemini
+    model_id: gemini-omni-1.2-flash
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
   - &id017
+    provider: gemini
+    model_id: gemini-omni-flash-preview
+    supports_vision: true
+    supports_tts: false
+    free_tier: true
+    priority: 25
+  - &id018
     provider: groq
     model_id: allam-2-7b
     supports_vision: false
     supports_tts: false
     free_tier: true
     priority: 28
-  - &id018
+  - &id019
     provider: groq
     model_id: openai/gpt-oss-20b
     supports_vision: false
     supports_tts: false
     free_tier: true
     priority: 28
-  - &id019
+  - &id020
     provider: zai
     model_id: glm-5.3-flash
     supports_vision: false
     supports_tts: false
     free_tier: true
     priority: 30
-  - &id020
+  - &id021
     provider: gemini
     model_id: antigravity-preview-05-2026
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id021
+  - &id022
     provider: gemini
     model_id: antigravity-preview-09-2026
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id022
+  - &id023
     provider: gemini
     model_id: antigravity-preview-latest
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id023
+  - &id024
     provider: gemini
     model_id: gemini-3.5-transcribe
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id024
+  - &id025
     provider: gemini
     model_id: gemini-4-argon
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id025
+  - &id026
     provider: gemini
     model_id: gemini-4-hydrogen
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id026
+  - &id027
     provider: gemini
     model_id: gemini-pro-latest
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id027
+  - &id028
     provider: gemini
     model_id: gemini-transcribe-1
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id028
+  - &id029
     provider: gemini
     model_id: gemma-4-26b-a4b-it
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id029
+  - &id030
     provider: gemini
     model_id: gemma-4-31b-it
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id030
+  - &id031
     provider: gemini
     model_id: lyria-3-clip-preview
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id031
+  - &id032
     provider: gemini
     model_id: lyria-3-pro-preview
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id032
+  - &id033
     provider: gemini
     model_id: lyria-3.5
     supports_vision: true
     supports_tts: false
     free_tier: true
     priority: 35
-  - &id033
-    provider: gemini
-    model_id: gemini-3.8-flash
-    supports_vision: true
-    supports_tts: false
-    free_tier: true
-    priority: 40
   - &id034
     provider: openrouter
     model_id: google/gemma-4-26b-a4b-it:free
@@ -425,9 +425,8 @@ tasks:
   - *id044
   visual_critic:
   - *id001
+  - *id002
   - *id003
-  - *id004
-  - *id005
   - *id006
   - *id007
   - *id008
@@ -438,7 +437,8 @@ tasks:
   - *id013
   - *id014
   - *id015
-  - *id020
+  - *id016
+  - *id017
   - *id021
   - *id022
   - *id023
