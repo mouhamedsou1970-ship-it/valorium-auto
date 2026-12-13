@@ -76,6 +76,7 @@ class GeminiAdapter(BaseProviderAdapter):
             }
             if request.json_schema is not None:
                 gen_cfg["responseMimeType"] = "application/json"
+                gen_cfg["responseJsonSchema"] = request.json_schema
             payload = {
                 "contents": [{"parts": parts}],
                 "generationConfig": gen_cfg,

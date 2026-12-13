@@ -77,6 +77,7 @@ class ModelRouter:
             raise AllModelsExhaustedError(f"No models configured for task '{request.task.value}'")
 
         refreshed_providers = set()
+        tried_models = set()
         errors_log: List[str] = []
 
         idx = 0
@@ -85,12 +86,15 @@ class ModelRouter:
             idx += 1
             provider = cand["provider"]
             model_id = cand["model_id"]
+            model_key = f"{provider}:{model_id}"
+            if model_key in tried_models:
+                continue
+            tried_models.add(model_key)
             adapter = self.adapters.get(provider)
             key_slots = self.slots_by_provider.get(provider, [])
             if not adapter or not key_slots:
                 continue
 
-            model_key = f"{provider}:{model_id}"
             if not self.cb.allow_request(model_key):
                 errors_log.append(f"{model_key}: circuit OPEN")
                 continue
@@ -117,11 +121,9 @@ class ModelRouter:
                         return resp
 
                     except BadRequestError as e:
-                        # 400: never repeat on this model; skip to next candidate model
-                        self.cb.record_failure(model_key)
+                        # 400: never repeat the same request
                         errors_log.append(f"{model_key} ({ks.alias}): 400 non-retryable")
-                        break_model = True
-                        break
+                        raise
 
                     except AuthForbiddenError as e:
                         # 401/403: disable key and alert user (masked)
@@ -159,10 +161,17 @@ class ModelRouter:
                         break
 
                     except (TransientServerError, InvalidOutputError) as e:
-                        # 500/503/timeout or corrupted output: fail fast and move to next model
+                        # 500/503/timeout or corrupted output:
+                        # TransientServerError -> 3 retries with exponential backoff + jitter
+                        if isinstance(e, TransientServerError) and transient_attempts < 3:
+                            delay = (2 ** transient_attempts) + self.jitter(0.1, 0.7)
+                            transient_attempts += 1
+                            self.sleep(delay)
+                            continue
                         self.cb.record_failure(model_key)
                         errors_log.append(f"{model_key} ({ks.alias}): {type(e).__name__}: {e}")
-                        break_model = True
+                        if isinstance(e, InvalidOutputError):
+                            break_model = True
                         break
 
         raise AllModelsExhaustedError(f"All models failed for {request.task.value}: {'; '.join(errors_log[-5:])}")

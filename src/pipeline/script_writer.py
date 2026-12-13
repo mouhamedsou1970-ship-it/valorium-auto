@@ -45,7 +45,9 @@ def generate_script(router: ModelRouter, topic: Dict[str, Any]) -> Dict[str, Any
         "1. كل جملة قصيرة (6 إلى 12 كلمة) ويجب أن تكون عنصراً مستقلاً في مصفوفة shots (نحو 13 عنصراً إجمالاً، لا تدمج جملتين في عنصر واحد).\n"
         "2. حدد كلمة مفتاحية واحدة (keyword) موجودة حرفياً داخل text.\n"
         "3. اكتب visual_idea واضحاً يشرح كيف تُمثَّل الجملة برسم خطي متجهي.\n"
-        "أرجع JSON فقط مطابقاً للمخطط."
+        "4. انتبه: قيمة `sec` هي رقم القسم (عدد صحيح من 0 إلى 4 فقط، وليس عدد الثواني!).\n"
+        "أرجع JSON فقط مطابقاً للمخطط التالي:\n"
+        '{"youtube_title": "...", "youtube_description": "...", "shots": [{"sec": 0, "text": "...", "keyword": "...", "visual_idea": "..."}]}'
     )
     resp = router.call(ModelRequest(task=TaskType.SCRIPT, prompt=prompt, json_schema=SCRIPT_SCHEMA, max_tokens=4096))
     data = validate_json_output(resp.text, SCRIPT_SCHEMA)
