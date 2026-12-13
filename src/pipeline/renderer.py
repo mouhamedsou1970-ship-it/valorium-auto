@@ -190,7 +190,10 @@ def render_video(
             bob = int(math.sin(t_loc * 2.2) * 7)
             frame.alpha_composite(resized, (540 - sz // 2, 1210 - sz // 2 + bob))
         else:
-            scene_fns[cur_idx](d, p_build, t_loc)
+            try:
+                scene_fns[cur_idx](d, p_build, t_loc)
+            except Exception:
+                pass
 
         if cur_idx > 0 and t_loc < 0.35:
             wp = _ease_out(t_loc / 0.35)
