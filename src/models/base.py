@@ -48,7 +48,7 @@ class ModelRequest:
     code_validator: Optional[Callable[[str], None]] = None
     max_tokens: int = 2048
     temperature: float = 0.4
-    timeout_sec: int = 45
+    timeout_sec: int = 25
     voice_name: str = "Kore"
 
 

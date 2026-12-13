@@ -117,9 +117,11 @@ class ModelRouter:
                         return resp
 
                     except BadRequestError as e:
-                        # 400: never repeat the same request
+                        # 400: never repeat on this model; skip to next candidate model
+                        self.cb.record_failure(model_key)
                         errors_log.append(f"{model_key} ({ks.alias}): 400 non-retryable")
-                        raise
+                        break_model = True
+                        break
 
                     except AuthForbiddenError as e:
                         # 401/403: disable key and alert user (masked)
@@ -157,13 +159,7 @@ class ModelRouter:
                         break
 
                     except (TransientServerError, InvalidOutputError) as e:
-                        # 500/503/timeout or corrupted output:
-                        # TransientServerError -> 1 retry with short backoff, then move to next model
-                        if isinstance(e, TransientServerError) and transient_attempts < 1:
-                            delay = (2 ** transient_attempts) + self.jitter(0.1, 0.7)
-                            transient_attempts += 1
-                            self.sleep(delay)
-                            continue
+                        # 500/503/timeout or corrupted output: fail fast and move to next model
                         self.cb.record_failure(model_key)
                         errors_log.append(f"{model_key} ({ks.alias}): {type(e).__name__}: {e}")
                         break_model = True

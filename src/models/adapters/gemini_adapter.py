@@ -70,12 +70,15 @@ class GeminiAdapter(BaseProviderAdapter):
             parts.append({"text": request.prompt})
             for b64 in request.images_b64:
                 parts.append({"inlineData": {"mimeType": "image/png", "data": b64}})
+            gen_cfg: Dict[str, Any] = {
+                "maxOutputTokens": request.max_tokens,
+                "temperature": request.temperature,
+            }
+            if request.json_schema is not None:
+                gen_cfg["responseMimeType"] = "application/json"
             payload = {
                 "contents": [{"parts": parts}],
-                "generationConfig": {
-                    "maxOutputTokens": request.max_tokens,
-                    "temperature": request.temperature,
-                },
+                "generationConfig": gen_cfg,
             }
 
         try:
