@@ -1,0 +1,103 @@
+name: Daily Valorium Short & Weekly Longform
+
+on:
+  schedule:
+    # 17:00 Algeria time (UTC+1) = 16:00 UTC
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to YouTube / Instagram / Facebook'
+        required: false
+        default: 'true'
+        type: choice
+        options: ['true', 'false']
+      privacy:
+        description: 'YouTube privacy status'
+        required: false
+        default: 'public'
+        type: choice
+        options: ['public', 'unlisted', 'private']
+      day_mode:
+        description: 'Execution mode (auto detects Friday in Algeria TZ)'
+        required: false
+        default: 'auto'
+        type: choice
+        options: ['auto', 'daily', 'friday']
+
+permissions:
+  contents: write
+
+jobs:
+  produce-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Restore weekly long-form incremental cache
+        uses: actions/cache@v4
+        with:
+          path: runs/weekly_*
+          key: weekly-longform-${{ github.run_id }}
+          restore-keys: |
+            weekly-longform-
+
+      - name: Install system deps (FFmpeg, Arabic fonts, libraqm)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core libraqm-dev
+
+      - name: Install Python deps
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Valorium Pipeline
+        env:
+          GOOGLE_API_KEY_1: ${{ secrets.GOOGLE_API_KEY_1 }}
+          GOOGLE_API_KEY_2: ${{ secrets.GOOGLE_API_KEY_2 }}
+          GOOGLE_API_KEY_3: ${{ secrets.GOOGLE_API_KEY_3 }}
+          GOOGLE_API_KEY_4: ${{ secrets.GOOGLE_API_KEY_4 }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+        run: |
+          PUB_FLAG=""
+          if [ "${{ github.event.inputs.publish || 'true' }}" = "true" ]; then
+            PUB_FLAG="--publish --privacy ${{ github.event.inputs.privacy || 'public' }}"
+          fi
+          python3 -m src.pipeline.runner --day-mode ${{ github.event.inputs.day_mode || 'auto' }} $PUB_FLAG
+
+      - name: Commit updated state and model catalog
+        run: |
+          git config user.name "valorium-bot"
+          git config user.email "bot@valorium.local"
+          git add state/ config/models.yaml || true
+          git diff --cached --quiet || git commit -m "chore: update pipeline state [skip ci]"
+          git push || true
+
+      - name: Upload generated video artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: valorium-videos
+          path: |
+            runs/**/06_final.mp4
+            runs/**/longform_final.mp4
+            runs/**/promo_reel_final.mp4
+          retention-days: 7
