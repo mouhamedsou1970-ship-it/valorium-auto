@@ -41,7 +41,7 @@ class GeminiAdapter(BaseProviderAdapter):
                 continue
 
             is_vision = "gemma" not in low or "4" in low
-            prio = 10 if "3.8-flash" in low else (15 if "3.5-flash-lite" in low else (20 if "flash" in low else 35))
+            prio = 10 if "3.5-flash-lite" in low else (15 if "3.1-flash-lite" in low else (25 if "flash" in low else 35))
             tasks = [TaskType.SCRIPT.value, TaskType.DRAW_CODE.value, TaskType.ANALYTICS.value]
             if is_vision:
                 tasks.append(TaskType.VISUAL_CRITIC.value)

@@ -13,14 +13,14 @@ tasks:
     supports_vision: true
     supports_tts: false
     free_tier: true
-    priority: 10
+    priority: 40
   - &id002
     provider: gemini
     model_id: gemini-3.5-flash-lite
     supports_vision: true
     supports_tts: false
     free_tier: true
-    priority: 15
+    priority: 10
   - &id003
     provider: groq
     model_id: openai/gpt-oss-120b

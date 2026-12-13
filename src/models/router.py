@@ -158,16 +158,15 @@ class ModelRouter:
 
                     except (TransientServerError, InvalidOutputError) as e:
                         # 500/503/timeout or corrupted output:
-                        # TransientServerError -> 3 retries with exponential backoff + jitter
-                        if isinstance(e, TransientServerError) and transient_attempts < 3:
+                        # TransientServerError -> 1 retry with short backoff, then move to next model
+                        if isinstance(e, TransientServerError) and transient_attempts < 1:
                             delay = (2 ** transient_attempts) + self.jitter(0.1, 0.7)
                             transient_attempts += 1
                             self.sleep(delay)
                             continue
                         self.cb.record_failure(model_key)
                         errors_log.append(f"{model_key} ({ks.alias}): {type(e).__name__}: {e}")
-                        if isinstance(e, InvalidOutputError):
-                            break_model = True
+                        break_model = True
                         break
 
         raise AllModelsExhaustedError(f"All models failed for {request.task.value}: {'; '.join(errors_log[-5:])}")
