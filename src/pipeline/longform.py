@@ -13,7 +13,6 @@ from ..tts.synthesizer import TTSSynthesizer
 from .renderer import _pick_font, _make_glow
 from .scene_drawer import compile_scene_fn, generate_scene_code
 from .script_writer import generate_script
-from .sfx import generate_ambient_pad, generate_whoosh
 from .topic_fetcher import select_topic
 from .visual_critic import review_and_repair_scenes
 from .word_aligner import align_script_to_audio
