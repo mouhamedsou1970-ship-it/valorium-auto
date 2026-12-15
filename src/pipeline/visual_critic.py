@@ -26,7 +26,10 @@ def _render_shot_png_b64(shot: Dict[str, Any], code_str: str, episode_num: int =
     d = ImageDraw.Draw(img, "RGBA")
     fn = compile_scene_fn(code_str)
     t_mid = (float(shot["start"]) + float(shot["end"])) / 2.0
-    fn(d, 1.0, t_mid)
+    try:
+        fn(d, 1.0, t_mid)
+    except Exception:
+        pass
 
     # Render caption text preview in the upper-middle safe zone
     font_path = "/usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf"
