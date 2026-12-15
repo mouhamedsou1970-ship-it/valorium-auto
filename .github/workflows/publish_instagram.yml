@@ -1,9 +1,6 @@
 name: Publish Staged Instagram Reel
 
 on:
-  schedule:
-    # Fallback schedule: 19:28 Algeria time (UTC+1) = 18:28 UTC
-    - cron: '28 18 * * *'
   workflow_dispatch:
 
 jobs:

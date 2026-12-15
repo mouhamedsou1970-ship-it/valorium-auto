@@ -1,9 +1,6 @@
 name: Daily Valorium Short & Weekly Longform
 
 on:
-  schedule:
-    # Fallback schedule: 18:30 Algeria time (UTC+1) = 17:30 UTC
-    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       publish:
