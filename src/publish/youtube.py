@@ -49,6 +49,7 @@ class YouTubePublisher:
         tags: Optional[list[str]] = None,
         privacy_status: str = "public",
         is_short: bool = True,
+        publish_at: Optional[str] = None,
     ) -> Dict[str, Any]:
         if not self.is_configured():
             raise RuntimeError("YouTube OAuth secrets are not configured")
@@ -60,6 +61,13 @@ class YouTubePublisher:
         if is_short and "#Shorts" not in description:
             description = f"{description.strip()}\n\n#Shorts #AI #الذكاء_الاصطناعي"
 
+        status_obj: Dict[str, Any] = {
+            "privacyStatus": "private" if publish_at else privacy_status,
+            "selfDeclaredMadeForKids": False,
+        }
+        if publish_at:
+            status_obj["publishAt"] = publish_at
+
         metadata = {
             "snippet": {
                 "title": final_title,
@@ -68,10 +76,7 @@ class YouTubePublisher:
                 "categoryId": "28",  # Science & Technology
                 "defaultLanguage": "ar",
             },
-            "status": {
-                "privacyStatus": privacy_status,
-                "selfDeclaredMadeForKids": False,
-            },
+            "status": status_obj,
         }
 
         # Resumable upload initiation

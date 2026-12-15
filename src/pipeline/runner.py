@@ -32,6 +32,30 @@ def _save_json(path: str, data: Any) -> None:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
+def _compute_schedule_target(now_dz: datetime) -> tuple[str | None, int | None, bool]:
+    """
+    If `SCHEDULE_PUBLISH_HOUR` (default 19) / `SCHEDULE_PUBLISH_MINUTE` (default 30) in Algeria TZ
+    is at least 15 minutes in the future, return (yt_publish_at_utc_iso, fb_unix_ts, defer_ig=True).
+    Otherwise publish immediately across all platforms.
+    """
+    hour = int(os.environ.get("SCHEDULE_PUBLISH_HOUR", "19"))
+    minute = int(os.environ.get("SCHEDULE_PUBLISH_MINUTE", "30"))
+    target_dz = now_dz.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    delta_sec = (target_dz - now_dz).total_seconds()
+    if delta_sec >= 900:  # >= 15 minutes ahead
+        target_utc = target_dz.astimezone(timezone.utc)
+        return target_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), int(target_utc.timestamp()), True
+    return None, None, False
+
+
+def _already_published_today(history: TopicHistory, now_dz: datetime) -> bool:
+    today_prefix = now_dz.strftime("run_%Y%m%d_")
+    for item in history.data.get("published", []):
+        if str(item.get("run_id", "")).startswith(today_prefix):
+            return True
+    return False
+
+
 def _publish_reel_everywhere(
     video_path: str,
     title: str,
@@ -39,18 +63,30 @@ def _publish_reel_everywhere(
     privacy: str,
     yt: YouTubePublisher,
     social: SocialPublisher,
+    yt_publish_at: str | None = None,
+    fb_scheduled_time: int | None = None,
+    defer_instagram: bool = False,
 ) -> Dict[str, Any]:
     results: Dict[str, Any] = {"youtube": None, "social": []}
     if yt.is_configured():
-        results["youtube"] = yt.upload(
-            video_path=video_path,
-            title=title,
-            description=description,
-            privacy_status=privacy,
-            is_short=True,
-        )
+        try:
+            results["youtube"] = yt.upload(
+                video_path=video_path,
+                title=title,
+                description=description,
+                privacy_status=privacy,
+                is_short=True,
+                publish_at=yt_publish_at,
+            )
+        except Exception as e:
+            results["youtube"] = {"platform": "youtube", "status": "error", "error": str(e)[:250]}
     if social.available_platforms():
-        results["social"] = social.publish_all_available(video_path, f"{title}\n\n{description}")
+        results["social"] = social.publish_all_available(
+            video_path,
+            f"{title}\n\n{description}",
+            fb_scheduled_time=fb_scheduled_time,
+            defer_instagram=defer_instagram,
+        )
     return results
 
 
@@ -60,6 +96,9 @@ def run_friday_release(
     publish: bool = False,
     privacy: str = "public",
     base_dir: str = "runs",
+    yt_publish_at: str | None = None,
+    fb_scheduled_time: int | None = None,
+    defer_instagram: bool = False,
 ) -> str:
     """Friday-only flow: no regular daily Reel; finishes & publishes 16:9 long-form + 9:16 promo Reel."""
     res = advance_weekly_longform(router, weekday=4, base_dir=base_dir)
@@ -73,14 +112,18 @@ def run_friday_release(
         social = SocialPublisher()
         long_url = ""
         if yt.is_configured():
-            yt_long = yt.upload(
-                video_path=longform_mp4,
-                title=lf_script["youtube_title"],
-                description=lf_script["youtube_description"],
-                privacy_status=privacy,
-                is_short=False,
-            )
-            long_url = yt_long.get("url", "")
+            try:
+                yt_long = yt.upload(
+                    video_path=longform_mp4,
+                    title=lf_script["youtube_title"],
+                    description=lf_script["youtube_description"],
+                    privacy_status=privacy,
+                    is_short=False,
+                    publish_at=yt_publish_at,
+                )
+                long_url = yt_long.get("url", "")
+            except Exception as e:
+                notifier.send(f"⚠️ تعذر رفع فيديو الجمعة الطويل على يوتيوب: {str(e)[:200]}")
 
         promo_desc = promo_script["youtube_description"]
         if long_url:
@@ -93,8 +136,11 @@ def run_friday_release(
             privacy=privacy,
             yt=yt,
             social=social,
+            yt_publish_at=yt_publish_at,
+            fb_scheduled_time=fb_scheduled_time,
+            defer_instagram=defer_instagram,
         )
-        notifier.send(f"🎬 تم نشر فيديو الجمعة الطويل + الريلز الترويجي!\n{lf_script['youtube_title']}\n{long_url}")
+        notifier.send(f"🎬 تم تجهيز وجدولة/نشر فيديو الجمعة الطويل + الريلز الترويجي!\n{lf_script['youtube_title']}\n{long_url}")
     else:
         notifier.send(f"🎬 اكتمل تجهيز فيديو الجمعة الطويل + الريلز الترويجي ({res['week_key']})")
 
@@ -119,13 +165,26 @@ def run_pipeline(
     notifier = TelegramNotifier()
 
     try:
+        yt_publish_at, fb_scheduled_time, defer_ig = _compute_schedule_target(now_dz)
         # Friday Rule: never produce/publish a regular daily Short on Friday; only long-form + promo Reel
         if is_friday:
-            return run_friday_release(router, notifier, publish=publish, privacy=privacy)
+            return run_friday_release(
+                router,
+                notifier,
+                publish=publish,
+                privacy=privacy,
+                yt_publish_at=yt_publish_at,
+                fb_scheduled_time=fb_scheduled_time,
+                defer_instagram=defer_ig,
+            )
+
+        history = TopicHistory()
+        if publish and not run_id and os.getenv("FORCE_RUN", "").lower() != "true" and _already_published_today(history, now_dz):
+            print("[Guard] Today's episode was already published. Skipping duplicate run.")
+            return ""
 
         run_dir = os.path.join("runs", rid)
         os.makedirs(run_dir, exist_ok=True)
-        history = TopicHistory()
 
         # Stage 1: Topic
         p_topic = os.path.join(run_dir, "01_topic.json")
@@ -192,9 +251,11 @@ def run_pipeline(
 
         video_id = ""
         pub_url = ""
+        platform_summary = []
         if publish:
             yt = YouTubePublisher()
             social = SocialPublisher()
+            yt_publish_at, fb_scheduled_time, defer_ig = _compute_schedule_target(datetime.now(ALGERIA_TZ))
             pub_res = _publish_reel_everywhere(
                 video_path=p_final,
                 title=script_data["youtube_title"],
@@ -202,10 +263,16 @@ def run_pipeline(
                 privacy=privacy,
                 yt=yt,
                 social=social,
+                yt_publish_at=yt_publish_at,
+                fb_scheduled_time=fb_scheduled_time,
+                defer_instagram=defer_ig,
             )
             if pub_res["youtube"]:
                 video_id = pub_res["youtube"].get("video_id", "")
                 pub_url = pub_res["youtube"].get("url", "")
+                platform_summary.append(f"YT:{pub_res['youtube'].get('status', 'ok')}")
+            for s_res in pub_res.get("social", []):
+                platform_summary.append(f"{s_res.get('platform')}:{s_res.get('status')}")
 
         history.record(
             title=topic.get("title_ar", ""),
@@ -223,7 +290,8 @@ def run_pipeline(
             except Exception as lf_err:
                 lf_status = f" | تعثر جزء الجمعة: {type(lf_err).__name__}"
 
-        msg = f"✅ Valorium video ready ({rid}): {script_data['youtube_title']}{lf_status}"
+        plat_txt = f" | {' / '.join(platform_summary)}" if platform_summary else ""
+        msg = f"✅ Valorium video ready ({rid}): {script_data['youtube_title']}{plat_txt}{lf_status}"
         if pub_url:
             msg += f"\n🔗 {pub_url}"
         notifier.send(msg)
