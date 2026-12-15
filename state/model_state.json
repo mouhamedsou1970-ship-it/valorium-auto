@@ -5,7 +5,7 @@
     "gemini:gemini-3.5-flash-lite": {
       "state": "OPEN",
       "failures": 3,
-      "cooldown_until": "2026-12-13T17:24:11.405124+00:00"
+      "cooldown_until": "2026-12-15T20:42:18.575909+00:00"
     },
     "gemini:gemini-2.5-flash-preview-tts": {
       "state": "CLOSED",
