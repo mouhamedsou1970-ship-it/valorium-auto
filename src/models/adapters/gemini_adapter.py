@@ -32,9 +32,10 @@ class GeminiAdapter(BaseProviderAdapter):
                 # Gemini 2.5 Flash Preview TTS is free; Pro TTS is paid-only
                 if "pro" in low:
                     continue
+                tts_prio = 5 if "3.8-flash-tts" in low else (8 if "3.8-flash-lite-tts" in low else 15)
                 out.append(ModelCandidate(
                     provider="gemini", model_id=mid, tasks=[TaskType.TTS.value],
-                    supports_tts=True, free_tier=True, priority=10
+                    supports_tts=True, free_tier=True, priority=tts_prio
                 ))
                 continue
             if any(x in low for x in ["3.1-pro", "4-carbon", "4-neon"]):

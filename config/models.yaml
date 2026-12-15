@@ -459,29 +459,29 @@ tasks:
   - *id041
   tts:
   - provider: gemini
-    model_id: gemini-2.5-flash-preview-tts
+    model_id: gemini-3.8-flash-tts
     supports_vision: false
     supports_tts: true
     free_tier: true
-    priority: 10
-  - provider: gemini
-    model_id: gemini-3.1-flash-tts-preview
-    supports_vision: false
-    supports_tts: true
-    free_tier: true
-    priority: 10
+    priority: 5
   - provider: gemini
     model_id: gemini-3.8-flash-lite-tts
     supports_vision: false
     supports_tts: true
     free_tier: true
-    priority: 10
+    priority: 8
   - provider: gemini
-    model_id: gemini-3.8-flash-tts
+    model_id: gemini-2.5-flash-preview-tts
     supports_vision: false
     supports_tts: true
     free_tier: true
-    priority: 10
+    priority: 15
+  - provider: gemini
+    model_id: gemini-3.1-flash-tts-preview
+    supports_vision: false
+    supports_tts: true
+    free_tier: true
+    priority: 15
   analytics:
   - *id001
   - *id002
