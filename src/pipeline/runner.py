@@ -50,7 +50,7 @@ def _compute_schedule_target(now_dz: datetime) -> tuple[str | None, int | None, 
 
 def _already_published_today(history: TopicHistory, now_dz: datetime) -> bool:
     today_prefix = now_dz.strftime("run_%Y%m%d_")
-    for item in history.data.get("published", []):
+    for item in history.items:
         if str(item.get("run_id", "")).startswith(today_prefix):
             return True
     return False
