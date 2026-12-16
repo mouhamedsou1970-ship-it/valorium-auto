@@ -169,7 +169,10 @@ def render_longform_chapter(
         # Draw vector scene onto virtual 1080x1920 canvas centered around (540, 1210), then crop [140:940, 860:1560] -> paste on left panel
         virt = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
         vd = ImageDraw.Draw(virt, "RGBA")
-        scene_fns[active_idx](vd, p_build, t_local)
+        try:
+            scene_fns[active_idx](vd, p_build, t_local)
+        except Exception:
+            pass
         crop = virt.crop((140, 860, 940, 1560)).resize((740, 648), Image.Resampling.LANCZOS)
         frame.alpha_composite(crop, (140, 240))
 
