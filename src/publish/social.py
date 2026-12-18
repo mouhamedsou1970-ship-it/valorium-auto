@@ -57,13 +57,59 @@ class SocialPublisher:
         assert last_exc is not None
         raise last_exc
 
+    def _publish_instagram_via_url(self, video_url: str, caption: str) -> Dict[str, Any]:
+        """Publishes an Instagram Reel from a public HTTPS video_url and polls until FINISHED."""
+        if not (self.ig_token and self.ig_user_id):
+            raise RuntimeError("Instagram secrets are not configured")
+        c = self._request_with_retry(
+            "POST",
+            f"{self.GRAPH_BASE}/{self.ig_user_id}/media",
+            data={
+                "media_type": "REELS",
+                "video_url": video_url,
+                "caption": caption[:2100],
+                "share_to_feed": "true",
+                "access_token": self.ig_token,
+            },
+            timeout=45,
+        )
+        creation_id = c.json()["id"]
+
+        for _ in range(30):
+            time.sleep(5)
+            st = requests.get(
+                f"{self.GRAPH_BASE}/{creation_id}",
+                params={"fields": "status_code,status", "access_token": self.ig_token},
+                timeout=20,
+            ).json()
+            code = st.get("status_code")
+            if code == "FINISHED":
+                break
+            if code == "ERROR":
+                raise RuntimeError(f"Instagram container processing failed: {st}")
+        else:
+            raise TimeoutError("Timed out waiting for Instagram container processing.")
+
+        pub = self._request_with_retry(
+            "POST",
+            f"{self.GRAPH_BASE}/{self.ig_user_id}/media_publish",
+            data={"creation_id": creation_id, "access_token": self.ig_token},
+            timeout=45,
+        )
+        return {"platform": "instagram", "status": "published", "media_id": pub.json().get("id", "")}
+
     def publish_instagram_reel_file(self, video_path: str, caption: str) -> Dict[str, Any]:
         if not (self.ig_token and self.ig_user_id):
             raise RuntimeError("Instagram secrets are not configured")
         if not os.path.exists(video_path):
             raise FileNotFoundError(f"Video not found: {video_path}")
 
-        # Step 1: Create resumable upload container
+        # If running on GitHub Actions, host temporarily on GitHub Release and use video_url
+        if os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY"):
+            self.stage_instagram_reel(video_path, caption)
+            return self.publish_staged_instagram_reel()
+
+        # Fallback: direct rupload binary upload
         c = self._request_with_retry(
             "POST",
             f"{self.GRAPH_BASE}/{self.ig_user_id}/media",
@@ -77,7 +123,6 @@ class SocialPublisher:
         )
         creation_id = c.json()["id"]
 
-        # Step 2: Upload binary MP4 to Meta rupload endpoint
         file_size = os.path.getsize(video_path)
         with open(video_path, "rb") as f:
             video_bytes = f.read()
@@ -94,7 +139,6 @@ class SocialPublisher:
             timeout=300,
         )
 
-        # Step 3: Publish container
         pub = self._request_with_retry(
             "POST",
             f"{self.GRAPH_BASE}/{self.ig_user_id}/media_publish",
@@ -209,7 +253,7 @@ class SocialPublisher:
         return {"platform": "instagram", "status": "staged"}
 
     def publish_staged_instagram_reel(self) -> Dict[str, Any]:
-        """Downloads pending MP4 + caption from GitHub Release, publishes to Instagram, and cleans up."""
+        """Publishes pending MP4 from GitHub Release using its public HTTPS video_url, then cleans up."""
         gh_tok = os.environ.get("GITHUB_TOKEN", "").strip()
         repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
         if not (gh_tok and repo):
@@ -228,14 +272,8 @@ class SocialPublisher:
         cap_raw.raise_for_status()
         caption = cap_raw.json().get("caption", "")
 
-        mp4_resp = requests.get(assets["pending_reel.mp4"]["url"], headers=dl_hdrs, timeout=180)
-        mp4_resp.raise_for_status()
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            local_mp4 = os.path.join(tmpdir, "pending_reel.mp4")
-            with open(local_mp4, "wb") as f:
-                f.write(mp4_resp.content)
-            res = self.publish_instagram_reel_file(local_mp4, caption)
+        video_url = assets["pending_reel.mp4"]["browser_download_url"]
+        res = self._publish_instagram_via_url(video_url, caption)
 
         for name in ("pending_reel.mp4", "pending_caption.json"):
             requests.delete(assets[name]["url"], headers=hdrs, timeout=20)
