@@ -126,7 +126,7 @@ def render_longform_chapter(
     ]), 34)
 
     shots = timings["shots"]
-    total_dur = max(float(timings.get("total_dur", 3.0)), 1.0)
+    total_dur = max(float(timings.get("total_duration") or timings.get("total_dur") or 3.0), 1.0)
     total_frames = max(1, int(math.ceil(total_dur * fps)))
     scene_fns = [compile_scene_fn(c) for c in scenes_code]
     glow = _make_glow(CYAN, cx=520, cy=560, radius=420, alpha_max=48)
