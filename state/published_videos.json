@@ -31,6 +31,22 @@
       "title": "التحدث مع النظارات الذكية",
       "privacy_status": "public",
       "published_at": "2026-12-17T17:36:27.615091+00:00"
+    },
+    {
+      "platform": "youtube",
+      "video_id": "G8vCgUhavQc",
+      "url": "https://www.youtube.com/watch?v=G8vCgUhavQc",
+      "title": "ثورة الذكاء الاصطناعي في عالم الموسيقى: هل انتهى عصر الملحنين؟",
+      "privacy_status": "public",
+      "published_at": "2026-12-18T17:30:51.794411+00:00"
+    },
+    {
+      "platform": "youtube",
+      "video_id": "shRzzmUJB3s",
+      "url": "https://www.youtube.com/shorts/shRzzmUJB3s",
+      "title": "هل يكتب الذكاء الاصطناعي أغنيتك القادمة؟",
+      "privacy_status": "public",
+      "published_at": "2026-12-18T17:30:54.694256+00:00"
     }
   ]
 }
